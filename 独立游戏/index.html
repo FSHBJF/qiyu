@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover：让页面延伸到刘海与圆角之外，配合 safe-area 使用 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f1e6">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="进入漆遇独立工坊游戏，亲手完成选胎、制底、髹漆、阴干、装饰与推光。">
+  <title>漆遇工坊游戏 · 亲手完成一件漆器</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='4' fill='%239e3a2c'/%3E%3Ctext x='32' y='47' text-anchor='middle' fill='%23f6f1e6' font-size='46' font-family='serif'%3E漆%3C/text%3E%3C/svg%3E">
+
+  <!-- 手机端：可"添加到主屏幕"，以独立应用方式全屏打开 -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="漆遇">
+  <meta name="application-name" content="漆遇">
+  <meta name="format-detection" content="telephone=no,email=no,address=no">
+
+  <link rel="stylesheet" href="styles.css">
+  <!-- 手机端增强层，必须排在 styles.css 之后 -->
+  <link rel="stylesheet" href="mobile.css">
+  <link rel="stylesheet" href="atelier.css">
+  
+  <!-- 动效开关：脚本可用、且系统未开启"减少动态"时才启用逐段入场；
+       若 app.js 未在 2.5s 内接管，自动撤下开关，保证内容始终可见 -->
+  <script>
+  (function(){
+    var d=document.documentElement;
+    if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    d.className+=' motion-ready';
+    setTimeout(function(){if(!d.hasAttribute('data-motion'))d.className=d.className.replace(' motion-ready','');},2500);
+  })();
+  </script>
+  <!-- 兼容补丁须先于 app.js 执行 -->
+  <script src="mobile.js" defer=""></script>
+  <script src="app.js" defer=""></script>
+</head>
+<body>
+  <a class="skip-link" href="#workshop">跳至游戏操作</a>
+  <noscript><p class="noscript-note">这间工坊需要 JavaScript 才能开工。请在浏览器设置里允许脚本运行，或换用较新的浏览器打开。</p></noscript>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"></path></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"></path></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="m10 15 9-11 2 2-10 10M10 15c-4-2-5 2-5 3s-2 3-2 3c5 1 10-1 8-5Z"></path></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 0 7M4 3v6h6"></path></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C8 2 4 3 2 4v15c4-2 7-1 10 1 3-2 6-3 10-1V4c-2-1-6-2-10 1Zm0 0v15"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"></path></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"></path></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 16v5h16v-5"></path></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3C10 7 5 11 5 15a7 7 0 0 0 14 0c0-4-5-8-7-12Z"></path></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5ZM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"></path></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5a2 2 0 0 1 4 0v7-3a2 2 0 0 1 4 0v3a2 2 0 0 1 4 0v4c0 5-8 7-11 3l-5-6c-1-2 1-4 3-2l1 2Z"></path></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 4h4m4 3-.8 13H6.8L6 7m4 4v6m4-6v6"></path></symbol>
+  </defs></svg>
+
+  <header class="site-header wrap">
+    <a class="brand" href="../网页项目/index.html" aria-label="返回漆遇网页"><span class="seal">漆</span><span class="brand-type">漆遇工坊<small>独立制作游戏</small></span></a>
+    <nav aria-label="主导航"><a href="#workshop">制作台</a><button class="nav-link" id="gallery-button">我的藏品<span id="collection-count">0</span></button></nav>
+    <button class="header-cta" data-start="">继续制作 <svg class="icon"><use href="#i-arrow"></use></svg></button>
+  </header>
+
+  <main>
+    
+
+    <section class="workshop-section" id="workshop" aria-labelledby="workshop-title">
+      <div class="wrap">
+        <div class="section-heading" data-reveal=""><div><p class="eyebrow">THE MAKING OF LACQUER</p><h2 id="workshop-title">一器之成，在你手中<span class="heading-dot">。</span></h2></div><button class="text-button guide-trigger"><svg class="icon"><use href="#i-book"></use></svg> 工艺手记 <span aria-hidden="true">↗</span></button></div>
+        <ol class="steps" id="step-nav" aria-label="制器工序"></ol>
+        <div class="workbench" data-reveal="scale">
+          <div class="canvas-side">
+            <div class="canvas-top"><span class="studio-label"><span class="status-dot"></span> 你的工作台</span><button class="icon-button" id="reset-button" aria-label="重新开始制作" title="重新开始"><svg class="icon"><use href="#i-reset"></use></svg></button></div>
+            <div class="board-grid" aria-hidden="true"></div>
+            <canvas id="craft-canvas" width="1000" height="780" role="img" aria-describedby="canvas-hint" aria-label="当前漆器预览，可在器物上拖动打磨或髹漆，所有操作也可通过右侧按钮完成">你的浏览器不支持画布。请使用较新的浏览器打开本网页。</canvas>
+            <div class="canvas-hint" id="canvas-hint"><svg class="icon"><use href="#i-hand"></use></svg><span>先选一副胎骨，让器物有自己的模样</span></div>
+            <p class="surface-response" id="surface-response">木纹尚在，等你为它定形。</p>
+            <div class="canvas-bottom"><span id="vessel-caption">01 / 原木圆盘</span><button id="sound-button" aria-pressed="false"><svg class="icon"><use href="#i-sound"></use></svg><span>工坊声景 · 关</span></button></div>
+          </div>
+          <aside class="control-side" aria-label="制作操作">
+            <div class="step-kicker"><span id="step-number">STEP 01 / 06</span><span class="tiny-line"></span><span id="step-subtitle">择木为胎</span></div>
+            <h3 id="step-title">万千漆色，始于一胎。</h3>
+            <p class="step-description" id="step-description"></p>
+            <div id="step-controls"></div>
+            <div class="craft-note"><span class="note-mark">漆<br>语</span><div class="craft-note-body"><button type="button" id="craft-note-toggle" aria-expanded="false" aria-controls="craft-note">了解这道工艺</button><p id="craft-note" hidden=""></p><details class="history-discovery" id="history-discovery" hidden><summary id="history-discovery-title"></summary><p id="history-discovery-text"></p><a id="history-discovery-link" href="../网页项目/index.html#lacquer-stories">读这段漆史 <span aria-hidden="true">↗</span></a></details></div></div>
+            <div class="control-footer"><div class="step-feedback" id="step-feedback" role="status"></div><button class="button primary next-button" id="next-button">下一步 <svg class="icon"><use href="#i-arrow"></use></svg></button><p class="save-status" id="save-status">进度自动保存</p></div>
+          </aside>
+        </div>
+        <div class="workshop-bottom" data-reveal="fade"><span><svg class="icon"><use href="#i-spark"></use></svg> 不求一模一样，只求独一无二。</span><span>拖动 / 触摸 / 按钮均可</span></div>
+      </div>
+    </section>
+
+    
+    
+
+    
+  </main>
+  
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title"><div class="dialog-heading"><p class="eyebrow">CRAFT NOTEBOOK</p><button class="icon-button dialog-close" aria-label="关闭工艺手记"><svg class="icon"><use href="#i-close"></use></svg></button></div><h2 id="guide-title">先识漆，再制器。</h2><p class="dialog-lede">这里演示的是一条简化的木胎漆器制作路线。地区、器型与装饰技法不同，实际流程也会有所变化。</p><div class="guide-entries"><article><span>01—02</span><div><h3>选胎 · 刮灰 · 研磨</h3><p>胎体稳定之后，要一道一道刮灰：粗灰找起伏，中灰填细陷，细灰为漆层铺床。每刮一道都要阴干，再用砂纸磨平。磨不够，凹凸会被后面的漆层一直盖住并放大；磨过头，会磨穿灰层露出木胎，只能补灰重来。</p><p>目数就是分寸：粗灰用 40–80 目干磨最快，细灰换 220–320 目，把上一道留下的划痕修掉。干磨快而粉屑重，水磨慢却匀——本页把三道灰收成三次练习，这份取舍保留了下来。</p></div></article><article><span>补</span><div><h3>裱布 · 糙漆</h3><p>体验把二十余道工序收成六步，有两道没能露面，却都关系到一件器物能存多久。裱布：木胎打磨之后，用生漆糊一层夏布裹住胎身。木头随湿度胀缩，不糊布就直接刮灰，过些时日灰层会跟着裂开，漆器也就废了。</p><p>糙漆：灰磨平之后，先薄薄刷一道稀释的生漆，让它渗进灰里。生漆与灰层咬成一体，才算吃住了漆；不吃漆的灰是“粉”的，一碰就掉。这两道都藏在制底与髹漆之间，体验里略去，真实制作一步也少不了。</p></div></article><article><span>03—04</span><div><h3>薄髹 · 阴干</h3><p>漆层宜薄而匀，髹涂与阴干通常反复进行。天然漆的固化需要适当的温湿条件，并非简单晒干。本页的温湿范围仅用于交互演示，不是通用配方。</p></div></article><article><span>05</span><div><h3>随心装饰</h3><p>体验散布金箔、嵌入螺钿和描绘金线的视觉效果。真实制作中，不同装饰所用的黏结、埋嵌与罩护方式并不相同；有镶嵌的作品还要靠"磨显"把图案一点点磨出来。</p></div></article><article><span>06</span><div><h3>罩护 · 磨退 · 灰擦 · 掌推</h3><p>装饰之后罩一层漆保护，待其阴干固化，才进入推光。推光不是一遍擦亮，而是三段：先用水砂纸 1000–2000 目磨退浮光，再用发团蘸瓦灰灰擦去掉磨痕，最后以手掌蘸油灰反复推磨。前两段都在"去"，最后一段才让光从漆里透出来。真实工艺会一路用到 3000、5000 甚至 8000 目。</p></div></article></div><div class="guide-tip"><svg class="icon"><use href="#i-hand"></use></svg><p>拖动即可操作，也可以用"整面磨一遍"等按钮完成全部流程，支持键盘 Tab 和 Enter。打磨的检验标准很直观：砂纸细到在自己皮肤上摩擦都不破损，才算够细。</p></div><button class="button primary dialog-close">我知道了，去制器 <svg class="icon"><use href="#i-arrow"></use></svg></button></dialog>
+  <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-heading"><p class="eyebrow">A NEW BEGINNING</p><button class="icon-button dialog-close" aria-label="取消重新制作"><svg class="icon"><use href="#i-close"></use></svg></button></div><h2 id="reset-title">再做一件新的？</h2><p class="dialog-lede">当前尚未收藏的制作进度会被清空，已经收藏的作品会保留。</p><div class="dialog-actions"><button class="button secondary dialog-close">继续这一件</button><button class="button primary" id="confirm-reset">开始新作品</button></div></dialog>
+  <dialog id="finish-dialog" class="finish-dialog" aria-labelledby="finish-title"><div class="dialog-heading"><p class="eyebrow">A PIECE OF YOUR TIME</p><button class="icon-button dialog-close" aria-label="关闭作品落款"><svg class="icon"><use href="#i-close"></use></svg></button></div><div class="finish-layout"><canvas id="finish-canvas" width="680" height="660" role="img" aria-label="完成的漆器"></canvas><div><span class="mini-seal">成<br>器</span><h2 id="finish-title">此器，独属于你。</h2><p class="dialog-lede">六道工序，一份耐心。<br>为这束亲手磨出的光，取个名字吧。</p><p class="finish-verse" id="finish-verse"></p><div class="finish-badges" id="finish-badges"></div><div class="making-trail"><h3>这一件的来路</h3><ol id="finish-trail"></ol></div><label class="input-label" for="artwork-name">作品落款</label><input id="artwork-name" maxlength="16" value="初见" placeholder="为作品取一个名字" autocomplete="off"><p class="field-help">最多 16 个字</p><button id="save-artwork" class="button primary">收藏这件作品 <svg class="icon"><use href="#i-check"></use></svg></button><button id="export-artwork" class="button secondary"><svg class="icon"><use href="#i-download"></use></svg> 导出作品卡片</button><p class="save-result" id="save-result" role="status"></p></div></div></dialog>
+  <dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-title"><div class="dialog-heading"><p class="eyebrow">YOUR PRIVATE COLLECTION</p><button class="icon-button dialog-close" aria-label="关闭我的藏品"><svg class="icon"><use href="#i-close"></use></svg></button></div><h2 id="gallery-title">把时光，收藏起来。</h2><p class="dialog-lede">作品保存在当前浏览器，完整备份可在其他设备恢复。</p><div class="backup-toolbar" role="group" aria-label="存档备份"><button class="button secondary" id="export-backup"><svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>导出完整存档</button><button class="button secondary" id="import-backup"><svg class="icon" aria-hidden="true"><use href="#i-upload"></use></svg>从文件恢复</button><input id="backup-file" type="file" accept=".json,application/json" hidden=""></div><p id="backup-result" class="backup-result" role="status" aria-live="polite"></p><div id="gallery-grid" class="gallery-grid"></div></dialog>
+  <dialog id="restore-dialog" aria-labelledby="restore-title" aria-describedby="restore-warning"><div class="dialog-heading"><p class="eyebrow">RESTORE BACKUP</p><button class="icon-button dialog-close" aria-label="取消恢复"><svg class="icon"><use href="#i-close"></use></svg></button></div><h2 id="restore-title">恢复这份存档？</h2><dl class="backup-summary"><div><dt>文件</dt><dd id="restore-filename"></dd></div><div><dt>备份时间</dt><dd id="restore-date"></dd></div><div><dt>制作进度</dt><dd id="restore-step"></dd></div><div><dt>藏品数量</dt><dd id="restore-count"></dd></div></dl><p id="restore-warning" class="dialog-lede">恢复将替换当前制作进度和全部藏品。需要保留当前作品时，请先导出完整存档。</p><p id="restore-result" class="backup-result" role="status" aria-live="polite"></p><div class="dialog-actions"><button class="button secondary dialog-close" autofocus="">取消</button><button class="button primary" id="confirm-restore">替换并恢复</button></div></dialog>
+  <dialog id="delete-dialog" aria-labelledby="delete-title"><div class="dialog-heading"><p class="eyebrow">COLLECTION</p><button class="icon-button dialog-close" aria-label="取消删除"><svg class="icon"><use href="#i-close"></use></svg></button></div><h2 id="delete-title">删除这件藏品？</h2><p class="dialog-lede" id="delete-description">删除后无法从浏览器恢复，建议先导出作品卡片。</p><p class="save-result" id="delete-result" role="status"></p><div class="dialog-actions"><button class="button secondary dialog-close">保留作品</button><button class="button primary" id="confirm-delete">确认删除</button></div></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- 手机端"装进桌面"提示：只出现一次，用户开始制作即自动收起 -->
+  <div class="install-tip" id="install-tip" role="note">
+    <span class="tip-seal" aria-hidden="true">漆</span>
+    <span class="tip-text" id="install-tip-text"></span>
+    <button type="button" id="install-tip-ok">知道了</button>
+    <button type="button" class="close" id="install-tip-close" aria-label="关闭提示">✕</button>
+  </div>
+  <dialog id="flaw-dialog" aria-labelledby="flaw-title" aria-describedby="flaw-desc"><div class="dialog-heading"><p class="eyebrow">A MARK LEFT BEHIND</p><button class="icon-button dialog-close" aria-label="稍后再说"><svg class="icon"><use href="#i-close"></use></svg></button></div><h2 id="flaw-title">磨到最后，现出一处疵。</h2><p class="dialog-lede" id="flaw-desc"></p><p class="field-help">补一道会重做推光三段；留着它，会写进落款。</p><div class="dialog-actions"><button class="button secondary" id="flaw-keep">留着它</button><button class="button primary" id="flaw-fix">补一道</button></div></dialog>
+
+
+
+</body></html>

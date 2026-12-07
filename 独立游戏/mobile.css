@@ -1,0 +1,478 @@
+/* ============================================================
+   漆遇 · 手机端增强层 (mobile.css)
+   原则：只补"最后一公里"，不改动原有视觉语言。
+   原有 styles.css 已具备响应式布局，这里处理安全区、触摸手势、
+   底部固定元素避让、以及"钉住下一步"的顺手度。
+   ============================================================ */
+
+:root{
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+/* 1 ▸ 触摸基础 ─────────────────────────────────────────────── */
+html{
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+body{
+  /* 绘制时手指下滑不再触发"下拉刷新" */
+  overscroll-behavior-y:contain;
+  padding-left:var(--safe-l);
+  padding-right:var(--safe-r);
+}
+a,button,label,input,output,.step-button,summary{
+  -webkit-tap-highlight-color:transparent;
+}
+button,.text-button,a,.step-button{
+  touch-action:manipulation;   /* 去掉双击缩放与 300ms 点击延迟 */
+}
+input[type="range"]{ touch-action:pan-y; }
+
+/* 2 ▸ 画布：长按不弹"存储图像"，拖动不选中文字 ────────────── */
+#craft-canvas,
+#hero-canvas,
+#finish-canvas{
+  -webkit-touch-callout:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+/* 明确处于"绘制"模式时，禁止页面跟着手指滚动 */
+#craft-canvas[data-mode="paint"]{ touch-action:none; }
+
+/* 3 ▸ 底部固定元素为 home 指示条让位 ──────────────────────── */
+.toast{ bottom:calc(30px + var(--safe-b)) !important; }
+
+/* 4 ▸ 手机纵向：把"下一道工序"钉在屏幕底部 ───────────────────
+   手机上的工坊是上下堆叠的：画布在上、控制在下面。
+   绘制完必须向下滚动才能按"下一步"，钉子一钉，手感立刻顺畅。 */
+@media (max-width:820px){
+  .control-footer{
+    position:sticky;
+    bottom:0;
+    z-index:6;
+    padding-top:14px;
+    padding-bottom:calc(12px + var(--safe-b));
+    background:linear-gradient(to top, var(--paper) 80%, transparent);
+  }
+  /* 触控目标不小于 44px */
+  .step-button{ min-height:44px; }
+  .icon-button{ min-width:40px; min-height:40px; }
+  /* 工序条保持顺滑横向滑动 */
+  .steps{ -webkit-overflow-scrolling:touch; }
+  /* 弹窗底部按钮避开 home 条 */
+  dialog{ padding-bottom:calc(23px + var(--safe-b)); }
+  /* 工坊卡片左右不留白边，画布能占满可用宽度 */
+  .canvas-bottom{ padding-bottom:calc(12px + var(--safe-b)); }
+}
+
+/* 5 ▸ 手机横屏 / 矮屏：压缩开场，让工坊尽快露面 ────────────── */
+@media (max-height:520px) and (orientation:landscape){
+  .hero{ min-height:auto; padding-top:24px; padding-bottom:24px; }
+  .hero-art{ height:300px; }
+  .site-header{ padding-top:calc(14px + var(--safe-t)); }
+}
+
+/* 6 ▸ 顶部刘海区留白（standalone 全屏模式下） ─────────────── */
+@media all and (display-mode:standalone){
+  .site-header{ padding-top:calc(18px + var(--safe-t)); }
+}
+
+/* 7 ▸ "装进手机桌面"提示条 ───────────────────────────────── */
+.install-tip{
+  position:fixed; left:50%; top:calc(88px + var(--safe-t));
+  transform:translate(-50%,-140%);
+  z-index:120;
+  display:flex; align-items:center; gap:10px;
+  width:auto; max-width:calc(100% - 26px);
+  padding:11px 12px 11px 13px;
+  background:rgba(40,43,37,.95);
+  color:var(--paper);
+  border-radius:4px;
+  font-size:12px; line-height:1.55;
+  box-shadow:0 18px 44px rgba(22,24,14,.32);
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+  opacity:0; pointer-events:none;
+  transition:transform .42s cubic-bezier(.22,.9,.24,1), opacity .32s ease;
+}
+.install-tip.show{ transform:translate(-50%,0); opacity:1; pointer-events:auto; }
+.install-tip .tip-seal{
+  flex:none; width:26px; height:26px; border-radius:2px;
+  background:var(--red); color:var(--paper);
+  font-family:var(--serif); font-size:15px; line-height:1;
+  display:flex; align-items:center; justify-content:center;
+}
+.install-tip .tip-text{ flex:1; min-width:0; }
+.install-tip .tip-text b{ color:#f0d69b; font-weight:500; }
+.install-tip button{
+  flex:none; border:0; background:none; color:var(--paper);
+  font-size:11px; padding:8px 2px; opacity:.8; cursor:pointer;
+}
+.install-tip button.close{
+  font-size:13px; padding:8px 4px 8px 6px; opacity:.55;
+}
+
+/* 8 ▸ 制底 / 推光控件在窄屏下的重排 ─────────────────────────── */
+@media (max-width: 540px){
+  .grit-options{ grid-template-columns:repeat(4,1fr); gap:5px; }
+  .grit-option{ min-height:38px; font-size:11.5px; }
+  .coat-tab,.push-step{ font-size:11.5px; padding:8px 6px 7px; }
+  .coat-tab small{ font-size:8.5px; }
+  .push-step small{ font-size:10px; line-height:1.35; }
+  .meter-grid{ gap:12px; }
+}
+
+/* 9 ▸ 顶部导航：压成一行，并堵住透底 ────────────────────────
+   atelier.css 在窄屏把头部设成 flex-wrap:wrap，品牌和导航被拆成
+   两行、上下各 12px 内边距，实测吃掉 122px——这层高度本来可以直接
+   让给操作面板的滚动区。
+   另外头部原用 color-mix(… 88%, transparent) + backdrop-filter 做
+   毛玻璃；安卓 Chrome 的模糊层表现和 iOS 不同，下面 hero 的大字会
+   从那 12% 的透明里透出来压在 logo 上，所以窄屏直接改实色。 */
+@media (max-width:640px){
+  .site-header{
+    height:auto !important;
+    min-height:0 !important;
+    flex-wrap:nowrap !important;
+    padding-block:7px !important;
+    gap:8px !important;
+    background:var(--paper) !important;
+    -webkit-backdrop-filter:none !important;
+    backdrop-filter:none !important;
+    box-shadow:0 1px 0 rgba(56,46,32,.05) !important;
+  }
+  .site-header .brand{ gap:7px !important; flex:0 0 auto; }
+  .site-header .seal{
+    width:27px !important; height:30px !important;
+    line-height:28px !important; font-size:19px !important;
+  }
+  .site-header .brand-type{ font-size:16px !important; line-height:1.15 !important; }
+  .site-header .brand-type small{
+    font-size:8px !important; margin-top:1px !important; letter-spacing:.8px !important;
+  }
+  /* 导航回到右侧同一行，不再整行独占 */
+  .site-header nav{
+    order:0 !important;
+    width:auto !important;
+    flex:1 1 auto !important;
+    justify-content:flex-end !important;
+    gap:9px !important;
+    font-size:10px !important;
+  }
+  .site-header nav a,
+  .site-header .nav-link{
+    padding-block:4px !important;
+    font-size:10px !important;
+    min-height:38px !important;
+    display:inline-flex;
+    align-items:center;
+    white-space:nowrap;
+  }
+  .site-header .nav-link span{
+    width:15px !important; height:15px !important;
+    font-size:9px !important; margin-left:2px !important;
+  }
+}
+
+/* 10 ▸ 手机窄屏：让"器物"与"操作"落进同一屏 ────────────────────
+   手机上工作台卡片 + 控制面板原本 941px，而真实可视区大约只有
+   690px（844 的视口还要扣掉 122px 的 sticky 顶栏和浏览器工具栏）。
+   结果就是：想选器型、调目数，必须把整块工作台滚过去，圆盘和
+   选项看不到一起。
+   这里把工作台在窄屏锁成一屏高的"工坊面板"：上方画布定高不动，
+   下方操作区自己滚动 —— 于是圆盘始终看得见，选项全部可达，
+   "下一道工序"也常驻在面板底部。 */
+@media (max-width:640px){
+  /* 画布周边留白收掉：圆盘在画布里本就上下留了透明边 */
+  .canvas-top{ padding-block:6px !important; }
+  /* 画布下的操作提示改成胶囊条：它说明"这一步该怎么动手"，
+     压缩阶段被改成 10px/28px 后几乎看不见了。这里加回字号与
+     底色，垂直成本控制在 6px 左右，不挤占滚动区。 */
+  .canvas-hint{
+    min-height:34px !important;
+    padding:5px 13px !important;
+    font-size:13px !important;
+    font-weight:500 !important;
+    color:#4f4838 !important;
+    letter-spacing:.8px !important;
+    gap:7px !important;
+    /* 收成胶囊，宽度随文字，不铺满整行 */
+    width:fit-content !important;
+    max-width:calc(100% - 28px) !important;
+    margin-inline:auto !important;
+    background:#f2ebda !important;
+    border:1px solid #ded3b9 !important;
+    border-radius:999px !important;
+    box-shadow:0 2px 7px rgba(56,46,32,.07) !important;
+    line-height:1.5 !important;
+  }
+  .canvas-hint .icon{
+    width:16px !important; height:16px !important;
+    color:#9e3a2c !important; flex:none;
+  }
+  /* 出错时这条提示转成警示色（本节的胶囊底色用了 !important，这里要同级覆盖） */
+  .canvas-hint.alert{
+    color:#8d2f22 !important;
+    background:#f9e6dd !important;
+    border-color:#ddae9f !important;
+  }
+  .canvas-hint.alert .icon{ color:#9e3a2c !important; }
+  .canvas-bottom{ padding-block:2px 6px !important; }
+  .canvas-bottom button{ min-height:40px !important; }
+
+  /* 画布限高：随屏幕高度走，矮屏也不会把操作区挤没了。
+     object-fit:contain 保证圆盘等比缩小、绝不横向拉扁。 */
+  .canvas-side #craft-canvas{
+    max-height:27vh;
+    max-height:27dvh;
+    object-fit:contain !important;
+    margin:-20px 0 -18px !important;
+  }
+
+  /* 工作台锁成一屏：上格自然高度，下格吃掉剩余空间并自己滚动 */
+  .workbench{
+    display:grid !important;
+    grid-template-rows:auto minmax(0,1fr) !important;
+    /* 扣掉压缩后的顶部导航（实测约 54px）+ 一点余量 */
+    max-height:calc(100vh - 66px);
+    max-height:calc(100dvh - 66px);
+    min-height:0 !important;
+  }
+  .canvas-side{ min-height:0 !important; }
+  /* 控制面板拆成"可滚动的选项区"+"固定的下一步"。
+     .control-scroll 由 mobile.js 在窄屏下动态包出来（桌面端不包）。 */
+  .control-side{
+    display:flex !important;
+    flex-direction:column !important;
+    min-height:0 !important;
+    overflow:hidden !important;
+    padding-bottom:10px !important;
+  }
+  /* flex 子元素默认会被压缩：限高后标题、说明、选项会挤成一团重叠。
+     这里一律禁止收缩，改为让中间的 .control-scroll 自己滚。 */
+  .control-side > *{ flex:0 0 auto; }
+  .control-scroll{
+    flex:1 1 auto !important;
+    min-height:0 !important;
+    overflow-y:auto !important;
+    overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  /* 下一步不再用 sticky 覆盖内容，而是真正占位在面板底部 */
+  .control-footer{
+    position:relative !important;
+    bottom:auto !important;
+    z-index:auto !important;
+    flex:0 0 auto !important;
+    margin-top:0 !important;
+    padding-bottom:calc(2px + var(--safe-b)) !important;
+    background:none !important;
+    box-shadow:none !important;
+  }
+
+  /* 控制面板：段与段之间原本按桌面留白给，窄屏收一档 */
+  .control-side{ padding-top:14px !important; }
+  /* 13 ▸ 重置按钮：图标 + 文字，让人一眼认出 ──────────────
+     原来只是一个无边框的循环箭头图标，没人猜得到它是"重置"。
+     这里补上"重置"二字并收成胶囊。
+     文字用伪元素插入，是为了不动 index.html——它必须与桌面原件
+     逐字节一致。按钮本身已有 aria-label="重新开始制作"，无障碍
+     不受影响；点击后仍会先弹确认框，不会直接清空进度。 */
+  #reset-button{
+    width:auto !important;
+    min-width:0 !important;
+    min-height:44px !important;
+    padding:5px 10px !important;
+    gap:5px !important;
+    display:inline-flex !important;
+    align-items:center !important;
+    background:#fffdf7 !important;
+    border:1px solid #d6ccb5 !important;
+    border-radius:999px !important;
+    color:#6b6455 !important;
+    font-size:11px !important;
+    letter-spacing:.6px !important;
+  }
+  #reset-button .icon{ width:14px !important; height:14px !important; }
+  #reset-button::after{ content:"重置"; }
+  /* 背景与边框降 15% 浓度，文字反而加深 20%（#6b6455 → #565044）。
+     这里刻意不用整体 opacity：那会把文字一起冲淡，与"文字加深"相矛盾。 */
+  #reset-button{
+    background:rgba(255,253,247,.85) !important;
+    border-color:rgba(214,204,181,.85) !important;
+    color:#565044 !important;
+  }
+  #reset-button .icon{ color:#565044 !important; }
+  /* 手指点上去的瞬间恢复实色，给一个明确的按压反馈 */
+  #reset-button:hover,
+  #reset-button:focus-visible,
+  #reset-button:active{
+    background:rgba(255,253,247,1) !important;
+    border-color:rgba(214,204,181,1) !important;
+  }
+
+  /* 标题与说明是"读一遍就够"的内容，不该长期占住操作区。
+     这里压到 21px / 2 行：整块约 65px（原 97px），省下的全给滚动区。
+     完整文案仍在 DOM 里，宽屏完全不受影响。 */
+  .control-side h3{ font-size:21px !important; line-height:1.4 !important; margin-block:5px 3px !important; }
+  .step-description{
+    font-size:13px !important;
+    line-height:1.5 !important;
+    display:-webkit-box !important;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .option-label{ margin:14px 0 9px !important; }
+  .shape-option{ min-height:84px !important; }
+  /* 工序注解是"读"的内容，不是要选的东西，窄屏让位给选项 */
+  .craft-note{ padding-top:12px !important; margin-top:14px !important; gap:9px !important; }
+  .craft-note p{ line-height:1.7 !important; }
+  .control-footer{ padding-top:10px !important; }
+  .next-button{ min-height:46px !important; }
+  /* "进度自动保存在此浏览器"原本为了省空间整行隐藏了，代价是做到一半
+     的人不敢关页面。这里改回显示，但压成一行的高度（约 18px）：
+     字号不动、只收行高与外边距，滚动区少 18px 换一句安心话。 */
+  .save-status{
+    display:block !important;
+    font-size:10px !important;
+    line-height:1.4 !important;
+    margin-top:4px !important;
+    letter-spacing:.3px !important;
+  }
+
+  /* 11 ▸ 滚动区控件瘦身 ────────────────────────────────────
+     三道灰 tab、目数按钮、打磨方式都只收"高度"和"内边距"，
+     字号一点不动——文字反而更醒目，因为留白少了。
+     每组约收 20%，三组叠起来能多让出近 40px 给滚动区。 */
+  .coat-tabs{ margin-top:12px !important; }
+  .coat-tab{ padding:5px 5px 4px !important; gap:1px !important; }
+  .grit-options{ gap:4px !important; }
+  .grit-option{ min-height:30px !important; padding:4px 0 5px !important; }
+  .method-toggle{ margin-top:8px !important; }
+  /* atelier.css 给 .method-option 锁了 min-height:56px，只缩内边距无效 */
+  .method-option{ min-height:45px !important; padding:5px 5px !important; gap:0 !important; }
+  /* 第 6 步推光的三道工序，与上面保持同一密度 */
+  .push-steps{ margin-top:12px !important; }
+  .push-step{ padding:6px 6px 5px !important; gap:1px !important; }
+
+  /* 12 ▸ "工艺手记"入口突出 ────────────────────────────────
+     它是全站唯一讲工艺原理的入口，但在窄屏被压成 10px 的纯文字，
+     几乎看不见。这里做成胶囊按钮 + 朱砂色，与画布提示条同一语言，
+     两处入口（工坊标题旁、故事区）一起生效。 */
+  .guide-trigger{
+    font-size:11px !important;
+    font-weight:500 !important;
+    color:var(--red) !important;
+    padding:6px 11px !important;
+    min-height:34px !important;
+    gap:6px !important;
+    background:#f7ecdc !important;
+    border:1px solid #dcc7a6 !important;
+    border-radius:999px !important;
+    justify-content:center;
+    letter-spacing:.5px !important;
+  }
+  .guide-trigger .icon{
+    width:15px !important; height:15px !important;
+    color:var(--red) !important;
+  }
+  .section-heading .guide-trigger{ flex:0 0 auto !important; }
+  /* 胶囊占了横向空间，标题会折行；让它两行断得均匀，
+     而不是把"中。"孤零零留在第二行 */
+  .section-heading h2{ text-wrap:balance; }
+}
+
+/* 14 ▸ 第 4 步阴干：让"调环境"和"看结果"落进同一屏 ────────────
+   这一道工序的控件最多（两个滑块 + 判定 + 入荫按钮 + 现象图例），
+   实测 661px 的内容塞进 329px 的窗口里，一半在屏幕外。
+   更要紧的是：温度和湿度是"对着看"的——拖完温度要往下滚才知道
+   起皱还是温润，滚下去温度滑块又出屏了，判读和操作被切成两处。
+   这里做三件事：
+     ① 两个滑块左右并排（省 55px），它们本来就属于同一组判断；
+     ② 现象图例改成单行、可横向轻扫（省 34px），它是对画布上
+        那些水珠与皱痕的注解，越靠近画布越好，不该占三行；
+     ③ 阴干时把画布压到 19vh（多让出约 68px）——这一步要看的是
+        成膜进度条，不是器型细节。
+   三处合计，原本要滚 332px 才能看全，现在关键的四项
+   （温度 / 湿度 / 判定 / 入荫）全部落进首屏，其余滚一下就到。 */
+@media (max-width:640px){
+  .workbench[data-step="3"] #step-controls{
+    display:grid !important;
+    grid-template-columns:1fr 1fr !important;
+    column-gap:14px !important;
+  }
+  /* 默认每个控件占满两列，只有滑块各占一列 —— 于是两个滑块并排 */
+  .workbench[data-step="3"] #step-controls > *{ grid-column:1 / -1 !important; }
+  .workbench[data-step="3"] #step-controls > .range-row{
+    grid-column:span 1 !important;
+    margin-top:12px !important;
+  }
+  .workbench[data-step="3"] .range-row label{
+    font-size:10px !important;
+    margin-bottom:2px !important;
+    white-space:nowrap;
+  }
+  .workbench[data-step="3"] input[type="range"]{ height:20px !important; }
+  .workbench[data-step="3"] .dry-readout{ margin:10px 0 !important; }
+
+  /* 现象图例：单行横向轻扫，不折行 */
+  .workbench[data-step="3"] .dry-legend{
+    flex-wrap:nowrap !important;
+    overflow-x:auto;
+    gap:4px !important;
+    padding-bottom:2px !important;
+    scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;
+  }
+  .workbench[data-step="3"] .dry-legend::-webkit-scrollbar{ display:none; }
+  .workbench[data-step="3"] .legend-chip{
+    flex:0 0 auto !important;
+    padding:4px 6px !important;
+  }
+
+  /* 阴干这一步，画布让出高度给操作区 */
+  .workbench[data-step="3"] .canvas-side #craft-canvas{
+    max-height:19vh;
+    max-height:19dvh;
+  }
+  .workbench[data-step="3"] .canvas-side{ min-height:0 !important; }
+}
+
+/* 15 ▸ 做错时的提示（桌面与手机同样生效） ───────────────────────
+   两件事：
+   ① 置灰的按钮改成 aria-disabled —— 点得动、并且会解释原因，所以
+      外观得自己维持成"不可用"的样子（原来靠原生的 :disabled 样式）；
+   ② 常规提示改回灰色，只有真出问题才转红。原来那行字本来就是红的，
+      于是"随时都红"，也就等于从来没有警示。 */
+button[aria-disabled="true"]{ opacity:.43; cursor:not-allowed; }
+
+.step-feedback{ color:var(--muted); }
+.step-feedback.alert{
+  color:var(--red);
+  background:#f7ecdc;
+  border-left:2px solid var(--red);
+  padding:4px 9px;
+  margin-bottom:0;          /* 用原本的下外边距抵掉加出来的高度 */
+  border-radius:2px;
+}
+.canvas-hint.alert{
+  color:#8d2f22;
+  background:#f9e6dd;
+  border-color:#ddae9f;
+}
+.canvas-hint.alert .icon{ color:#9e3a2c; }
+
+/* 点了被拦下时闪一下：让"点了没反应"变成"点了有回应" */
+@keyframes qyFlash{
+  0%,100%{ transform:translateX(0) }
+  18%{ transform:translateX(-4px) }
+  42%{ transform:translateX(4px) }
+  68%{ transform:translateX(-2px) }
+}
+.flash{ animation:qyFlash .42s ease both; }
+@media (prefers-reduced-motion: reduce){ .flash{ animation:none } }
