@@ -467,6 +467,15 @@ button[aria-disabled="true"]{ opacity:.43; cursor:not-allowed; }
 }
 .canvas-hint.alert .icon{ color:#9e3a2c; }
 
+/* 用排版顺序固定辅助操作，避免点击期间移动按钮节点、打断手势与焦点。 */
+@media (max-width:640px){
+  #step-controls{display:flex;flex-direction:column;}
+  #step-controls > #assist-button,
+  #step-controls > .decor-actions{order:-1;flex-shrink:0;}
+  .control-scroll{overflow-anchor:none;}
+  .workbench .button:hover{transform:none;}
+}
+
 /* 点了被拦下时闪一下：让"点了没反应"变成"点了有回应" */
 @keyframes qyFlash{
   0%,100%{ transform:translateX(0) }

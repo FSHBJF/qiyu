@@ -1,13 +1,12 @@
 /* 漆遇离线资源。发布新版本时更新缓存名，让页面和脚本一起换代。 */
-const CACHE = 'qiyu-game-v4';
+const CACHE = 'qiyu-game-v5';
 const ASSETS = [
-  './',
   './index.html',
-  './styles.css',
-  './mobile.css',
-  './atelier.css',
-  './app.js',
-  './mobile.js',
+  './styles.css?v=20261207-2',
+  './mobile.css?v=20261207-2',
+  './atelier.css?v=20261207-2',
+  './app.js?v=20261207-2',
+  './mobile.js?v=20261207-2',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -19,7 +18,10 @@ const assetUrls = new Set(ASSETS.map(path => new URL(path, self.registration.sco
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE)
-      .then(cache => cache.addAll(ASSETS))
+      .then(async cache => {
+        await cache.addAll(ASSETS.slice(0, 6));
+        await Promise.allSettled(ASSETS.slice(6).map(path => cache.add(path)));
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -41,13 +43,19 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        event.waitUntil(caches.open(CACHE).then(cache => cache.put('./index.html', copy)));
-      }
+    const network = fetch(request).then(async response => {
+      if (response.ok) await (await caches.open(CACHE)).put('./index.html', response.clone());
       return response;
-    }).catch(() => caches.match('./index.html')));
+    }).catch(() => null);
+    event.waitUntil(network.then(() => {}));
+    event.respondWith((async () => {
+      let timeout;
+      const response = await Promise.race([network, new Promise(resolve => {timeout=setTimeout(()=>resolve(null),3500);})]);
+      clearTimeout(timeout);
+      if(response?.ok)return response;
+      const cached=await caches.match('./index.html');
+      return cached || response || await network || new Response('工坊暂时无法连接，请联网后重试。',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
+    })());
     return;
   }
 

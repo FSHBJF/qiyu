@@ -136,7 +136,7 @@
       text.innerHTML = '点右上角 <b>⋮</b> → <b>添加到主屏幕</b>，把它装进桌面。';
     }
 
-    setTimeout(function () { tip.classList.add('show'); }, 2800);
+    setTimeout(function () { if (!dismissed) tip.classList.add('show'); }, 2800);
 
     var dismissed = false;
     function dismiss() {
@@ -191,88 +191,28 @@
     }
   }
 
-  /* ── 5. 窄屏：把"一键完成"提到选项区最前面 ──────────────────
-     "整面磨一遍""均匀髹涂一次""添一笔装饰"这类按钮，原本都排在
-     该道工序的最末尾。实测第 2 步制底，它落在 549px 内容的第
-     430px 处，而屏幕上只看得到 329px —— 引导里明明白白写了
-     "也可以用'整面磨一遍'等按钮完成全部流程"，可没人看得见它。
-     窄屏下把它挪到选项区顶部：先给一条"一键"的路，再让人细调。
-     宽屏与桌面端保持原顺序，一点不动。 */
-  var hoist = { el:null, anchor:null };
-
-  function hoistAssist() {
-    var controls = document.getElementById('step-controls');
-    if (!controls) return;
-    if (!narrowMQ.matches) { restoreAssist(); return; }
-
-    /* 阴干那一步的"入荫"按钮也带 assist-button 类，但它是"调好温湿
-       度之后才按"的，提到最前面就把因果弄反了，所以跳过它——
-       它本来也落在首屏之内（实测 265px 处，可视 378px）。 */
-    var btn = null;
-    var all = controls.querySelectorAll('.assist-button');
-    for (var i = 0; i < all.length; i++) {
-      if (all[i].id !== 'dry-button') { btn = all[i]; break; }
-    }
-    if (!btn) { restoreAssist(); return; }
-    /* 装饰那一步，按钮与"撤销"同在一个容器里，整组一起挪，
-       否则撤销会被孤零零留在下面 */
-    var parent = btn.parentNode;
-    var target = (parent && parent.classList && parent.classList.contains('decor-actions')) ? parent : btn;
-    if (target.parentNode !== controls) return;
-    if (!target.previousElementSibling) return;   /* 已经在最前面 */
-    if (!hoist.anchor || hoist.anchor.parentNode !== controls) {
-      hoist.anchor = document.createComment(' assist-anchor ');
-      controls.insertBefore(hoist.anchor, target);
-    }
-    controls.insertBefore(target, controls.firstChild);
-    hoist.el = target;
-  }
-
-  function restoreAssist() {
-    var a = hoist.anchor;
-    if (hoist.el && a && a.parentNode) a.parentNode.insertBefore(hoist.el, a);
-    if (a && a.parentNode) a.parentNode.removeChild(a);
-    hoist.el = null;
-    hoist.anchor = null;
-  }
-
-  /* app.js 每次切工序都用 innerHTML 重建选项区，锚点会随之消失，
-     所以监听它重建，重建后立刻再提一次 */
-  function watchAssist() {
-    var controls = document.getElementById('step-controls');
-    if (!controls) return;
-    if (window.MutationObserver) {
-      new MutationObserver(function () {
-        hoist.el = null;      /* 内容已重建，旧锚点作废 */
-        hoist.anchor = null;
-        hoistAssist();
-      }).observe(controls, { childList: true });
-    }
-    hoistAssist();
-  }
-
   /* ── 6. 离线缓存 ──────────────────────────────────────── */
   function initServiceWorker() {
     if (!('serviceWorker' in navigator)) return;
     if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(function () {});
     });
   }
 
   function boot() {
     initInstallTip();
     syncControlScroll();
-    watchAssist();
+
     if (narrowMQ.addEventListener) {
       narrowMQ.addEventListener('change', function () {
         syncControlScroll();
-        hoistAssist();       /* 转宽屏时内部会自己还原 */
+
       });
     } else if (narrowMQ.addListener) {
       narrowMQ.addListener(function () {
         syncControlScroll();
-        hoistAssist();
+
       });
     }
     initServiceWorker();
@@ -283,3 +223,4 @@
     boot();
   }
 })();
+

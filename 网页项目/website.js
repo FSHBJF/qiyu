@@ -1,6 +1,45 @@
 (() => {
   'use strict';
   document.documentElement.classList.add('has-js');
+  // 图片错误最多自动切换一次；超时也提供重试，避免弱网下只留空框。
+  const imageRetries=[];
+  document.querySelectorAll('img').forEach(img=>{
+    const original=img.getAttribute('src');
+    let timer, retryButton, fallbackUsed=false, started=false;
+    const host=img.closest('.story-art, .image-frame');
+    const clear=()=>{clearTimeout(timer);retryButton?.remove();retryButton=null;};
+    const showRetry=()=>{
+      if(!host||retryButton||img.complete&&img.naturalWidth>0)return;
+      retryButton=document.createElement('button');
+      retryButton.type='button';retryButton.className='image-retry';
+      retryButton.textContent='图片加载较慢 · 点击重试';
+      retryButton.setAttribute('aria-label',`重新加载：${img.alt}`);
+      retryButton.addEventListener('click',retry);
+      host.append(retryButton);
+    };
+    function watch(){clearTimeout(timer);timer=setTimeout(showRetry,15000);}
+    function retry(){
+      clear();img.removeAttribute('srcset');
+      const url=new URL(original,location.href);url.searchParams.set('retry',Date.now());
+      img.src=url.href;watch();
+    }
+    img.addEventListener('load',clear);
+    img.addEventListener('error',()=>{
+      clearTimeout(timer);
+      if(img.dataset.fallback&&!fallbackUsed){
+        fallbackUsed=true;img.removeAttribute('srcset');img.src=img.dataset.fallback;watch();
+      }else showRetry();
+    });
+    const start=()=>{if(started)return;started=true;img.loading='eager';if(!img.complete||!img.naturalWidth)watch();};
+    if(img.loading!=='lazy')start();
+    else if('IntersectionObserver' in window){
+      const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){start();observer.disconnect();}},{rootMargin:'600px'});
+      observer.observe(img);
+    }
+    imageRetries.push(()=>{if(retryButton)retry();});
+    if(img.complete&&!img.naturalWidth)img.dispatchEvent(new Event('error'));
+  });
+  addEventListener('online',()=>imageRetries.forEach(retry=>retry()));
   const header = document.querySelector('.site-header');
   const nav = document.getElementById('main-nav');
   const guide = document.getElementById('guide-dialog');

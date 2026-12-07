@@ -65,7 +65,7 @@ img { display: block; max-width: 100%; }
 
 /* The existing lacquer plate is the only large visual in the opening. */
 .hero { position: relative; min-height: calc(100svh - var(--nav-height)); display: grid; grid-template-columns: 1fr 1.12fr; column-gap: 32px; align-items: center; padding: 44px 0 100px; }
-.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("images/lacquer-texture.png") center / cover no-repeat; opacity: .095; mix-blend-mode: multiply; mask-image: linear-gradient(90deg, transparent 4%, #000 48%, #000 88%, transparent); }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("images/lacquer-texture.webp") center / cover no-repeat; opacity: .095; mix-blend-mode: multiply; mask-image: linear-gradient(90deg, transparent 4%, #000 48%, #000 88%, transparent); }
 .hero-copy { position: relative; z-index: 1; min-width: 0; }
 .hero-copy .eyebrow { display: flex; align-items: center; gap: 14px; }
 .hero-copy .eyebrow > span { width: 28px; height: 1px; background: var(--red); }
@@ -80,7 +80,7 @@ img { display: block; max-width: 100%; }
 .hero-art { position: relative; width: 100%; min-width: 0; display: flex; align-items: center; justify-content: center; cursor: pointer; isolation: isolate; }
 .hero-art:focus-visible { outline: 2px solid var(--red); outline-offset: 5px; }
 .hero-art img { width: 86%; height: auto; object-fit: contain; filter: drop-shadow(0 24px 23px #34291c1c) saturate(.82); transition: filter .7s ease; }
-.hero-glint { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle 22% at var(--light-x, 50%) var(--light-y, 45%), rgba(255, 247, 205, .6), rgba(255, 241, 190, .14) 55%, transparent 100%); -webkit-mask: url("images/hero-lacquer-selected.png") center / 86% auto no-repeat; mask: url("images/hero-lacquer-selected.png") center / 86% auto no-repeat; transition: opacity .45s ease; }
+.hero-glint { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(circle 22% at var(--light-x, 50%) var(--light-y, 45%), rgba(255, 247, 205, .6), rgba(255, 241, 190, .14) 55%, transparent 100%); -webkit-mask: url("images/hero-lacquer-1100.webp") center / 86% auto no-repeat; mask: url("images/hero-lacquer-1100.webp") center / 86% auto no-repeat; transition: opacity .45s ease; }
 .hero-art:hover .hero-glint, .hero-art:focus-visible .hero-glint, .hero-art.is-lit .hero-glint { opacity: 1; }
 .hero-art.is-lit img { filter: saturate(1.12) contrast(1.03); }
 .hero-art.is-lit .hero-glint { animation: lacquer-flash 1.1s ease-out; }
@@ -115,6 +115,9 @@ img { display: block; max-width: 100%; }
 .contemporary-heading a { display: block; width: fit-content; margin-top: 10px; color: var(--red-dark); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
 .contemporary-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
 .contemporary-gallery img { width: 100%; height: auto; background: white; }
+.image-frame { position:relative; min-width:0; aspect-ratio:3 / 4; }
+.image-frame img { display:block; }
+.image-retry { position:absolute; inset:auto 8px 8px; padding:9px 5px; min-height:44px; border:1px solid var(--line); background:#f7f2e9ed; color:var(--red-dark); font-size:12px; line-height:1.6; }
 
 /* The historical archive has the same edges as the opening. */
 .daqi-chapter { background: var(--paper-deep); }
@@ -310,7 +313,7 @@ dialog h2 { font-size: 32px; line-height: 1.4; }
   .contemporary-heading { display: block; }
   .contemporary-heading h2 { margin: 12px 0; }
   .contemporary-gallery { grid-template-columns: 1fr 1fr; gap: 10px; }
-  .contemporary-gallery img:last-child { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; }
+  .contemporary-gallery > :last-child { grid-column: 1 / -1; width: calc(50% - 5px); justify-self: center; }
   .tree-trunk { width: 58%; left: 24%; }
   .layers-art i { width: 100px; height: 54px; top: 30px; }
   .layers-art i:nth-child(1) { top: 60px; }

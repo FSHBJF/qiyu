@@ -64,7 +64,7 @@
     if (!has(colors,value.color)) value.color = 'red';
     value.step = Math.round(clampNum(value.step,0,5,0));
     value.unlocked = Math.max(value.step,Math.round(clampNum(value.unlocked,0,5,0)));
-    for (const key of ['grind','paint','polish']) value[key] = Array.isArray(value[key]) ? value[key].filter(n => Number.isInteger(n) && n >= 0 && n < 400) : [];
+    for (const key of ['grind','paint','polish']) value[key] = Array.isArray(value[key]) ? [...new Set(value[key].filter(n => Number.isInteger(n) && n >= 0 && n < 400))] : [];
     value.decor = Array.isArray(value.decor) ? value.decor.filter(d => isRecord(d) && Number.isFinite(d.x) && Number.isFinite(d.y) && ['gold','shell','line'].includes(d.type)).slice(0,180).map(d => {
       const mark = {type:d.type,x:clampNum(d.x,-1.5,1.5,0),y:clampNum(d.y,-1.5,1.5,0),seed:Number(d.seed)>>>0};
       if (Number.isFinite(d.fromX) && Number.isFinite(d.fromY)) {mark.fromX=clampNum(d.fromX,-1.5,1.5,0);mark.fromY=clampNum(d.fromY,-1.5,1.5,0);}
@@ -152,9 +152,9 @@
   }
   function rand(seed) { let n=seed>>>0; return () => { n = (Math.imul(n,1664525)+1013904223)>>>0; return n/4294967296; }; }
   function persist(nextState=state,nextCollection=collection) { localStorage.setItem(WORKSPACE,JSON.stringify({version:1,state:nextState,collection:nextCollection})); }
-  function save() { clearTimeout(saveTimer); saveTimer=setTimeout(()=>{try{persist();storageOK=true;}catch{storageOK=false;}$('#save-status').textContent=storageOK?'进度自动保存在此浏览器':'浏览器无法保存进度，请保持页面打开并导出存档';},180); }
+  function save() { clearTimeout(saveTimer); saveTimer=setTimeout(()=>{if(pointer!==null){save();return;}try{persist();storageOK=true;}catch{storageOK=false;}$('#save-status').textContent=storageOK?'进度自动保存在此浏览器':'浏览器无法保存进度，请保持页面打开并导出存档';},500); }
   function notify(message) { const el=$('#toast'); el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3000); }
-  function coverage(key, data=state) { return Math.min(100,Math.round(new Set(data[key]).size/grid.length/0.82*100)); }
+  function coverage(key, data=state) { return Math.min(100,Math.round(data[key].length/grid.length/0.82*100)); }
   /* 推光总进度：三段各占三分之一，当前段随打磨实时推进 */
   function polishLevel(data=state) {
     const done = (data.pushed || [0,0,0]).reduce((a,b)=>a+b,0);
@@ -312,7 +312,7 @@
     const grind = coverage('grind', data);
     const paint = coverage('paint', data);
     const polish = polishLevel(data);
-    const fullPaint = !!o.hero || paint >= 1;
+    const fullPaint = !!o.hero || paint >= 100;
     const decorSig = (data.decor || []).map(d =>
       (d.type || '') + Math.round((d.x || 0) * 100) + ',' + Math.round((d.y || 0) * 100) +
       ',' + (d.seed || 0) + (d.fromX != null ? 'f' + Math.round(d.fromX * 100) : '')
@@ -332,7 +332,7 @@
     if (context !== ctx) { drawVesselContent(context, data, options); return; }
     const sig = vesselSignature(data, options);
     if (sig !== vesselCacheSignature) {
-      vesselCacheContext.clearRect(0, 0, vesselCache.width, vesselCache.height);
+      vesselCacheContext.clearRect(0, 0, 1000, 780);
       drawVesselContent(vesselCacheContext, data, options);
       vesselCacheSignature = sig;
     }
@@ -525,7 +525,7 @@
   function assistMarkup(label){return `<button class="button secondary assist-button" id="assist-button">${icon('brush')}${label}</button>`;}
   function renderNav(){
     $('#step-nav').innerHTML=steps.map((step,i)=>`<li><button class="step-button ${i===state.step?'active':''} ${i<state.unlocked?'completed':''}" data-step="${i}" ${i>state.unlocked||busy?'disabled':''} title="${i>state.unlocked?'完成上一道后解锁':i<state.unlocked?'回看这道工序':'当前工序'}" ${i===state.step?'aria-current="step"':''} aria-label="第 ${i+1} 步 ${step.name}${i<state.unlocked?'，已完成':''}"><span class="step-digit">${i<state.unlocked?'✓':String(i+1).padStart(2,'0')}</span><span class="step-zh">${step.name}<small>${step.en}</small></span></button></li>`).join('');
-    $$('[data-step]').forEach(button=>button.addEventListener('click',()=>{state.step=+button.dataset.step;render();save();}));
+    $$('.step-button[data-step]',$('#step-nav')).forEach(button=>button.addEventListener('click',()=>{if(busy)return;state.step=+button.dataset.step;render();save();}));
   }
   function coatTabsMarkup(){
     return `<div class="coat-tabs" aria-label="三道灰">${COATS.map((coat,i)=>{
@@ -596,6 +596,8 @@
     /* 只在换了工序时才丢掉"上一次被拦下的原因"。改器型、换目数这些
        重绘也会走这里，但它们不该把刚说出口的原因抹掉。 */
     if(state.step!==renderedStep){
+      endStroke();
+      const scroll=$('.control-scroll');if(scroll)scroll.scrollTop=0;
       blockedMsg=null;clearTimeout(blockTimer);renderedStep=state.step;
       previewColor=null;
     }
@@ -883,6 +885,7 @@
     setTimeout(()=>el.classList.remove('flash'),1300);
   }
   function nextPush(){
+    endStroke();
     const finished=PUSH[state.pushStage];
     state.pushed[state.pushStage]=100;
     state.pushStage++;
@@ -936,7 +939,7 @@
     const marked=new Set(state.grind);
     for(const pt of points)overlap=Math.max(overlap,grindStamp(pt.x,pt.y,cfg.radius,marked));
     if(marked.size!==state.grind.length)state.grind=[...marked];
-    const stepFactor=Math.min(1,points.length/4);
+    const stepFactor=prev?Math.min(1,Math.hypot(p.x-prev.x,p.y-prev.y)/.28):.25;
 
     state.scratch=Math.max(0,Math.min(100,state.scratch+cfg.scratch*stepFactor));
     /* 磨穿只发生在"已经磨薄的区域被反复磨"——前段怎么磨都还安全 */
@@ -975,7 +978,18 @@
   addEventListener('scroll', () => { canvasBounds = null; }, {passive:true});
   function point(event){const bounds=canvasBounds||(canvasBounds=canvas.getBoundingClientRect()),scale=Math.min(bounds.width/1000,bounds.height/780),offsetX=(bounds.width-1000*scale)/2,offsetY=(bounds.height-780*scale)/2;let x=(event.clientX-bounds.left-offsetX)/scale-500,y=(event.clientY-bounds.top-offsetY)/scale-375;const angle=state.shape==='square'?-.05:0,xx=x*Math.cos(-angle)-y*Math.sin(-angle),yy=x*Math.sin(-angle)+y*Math.cos(-angle);const [sx,sy]=shapeScale(state.shape);return{x:xx/(262*sx),y:yy/(262*sy)};}
   function inVessel(p){return state.shape==='square'?Math.abs(p.x)<.91&&Math.abs(p.y)<.91:p.x*p.x+p.y*p.y<.91;}
-  let progressFrame=0;
+  let progressFrame=0, inputFrame=0, pendingPoint=null;
+  function flushInput(){
+    if(inputFrame){cancelAnimationFrame(inputFrame);inputFrame=0;}
+    const p=pendingPoint;pendingPoint=null;
+    if(p&&pointer!==null&&!busy&&!readonly())applyPoint(p,previousPoint);
+  }
+  function endStroke(){
+    if(inputFrame){cancelAnimationFrame(inputFrame);inputFrame=0;}
+    pendingPoint=null;
+    const active=pointer;pointer=null;previousPoint=null;surfaceLight.active=false;
+    if(active!==null&&canvas.hasPointerCapture(active))canvas.releasePointerCapture(active);
+  }
   function scheduleProgress(){if(progressFrame)return;progressFrame=requestAnimationFrame(()=>{progressFrame=0;updateProgress();});}
   function applyPoint(p,previous){
     if(!inVessel(p))return;
@@ -992,7 +1006,7 @@
     previousPoint=p;scheduleProgress();scheduleDraw();save();soundBrush();
   }
   canvas.addEventListener('pointerdown',event=>{
-    if(readonly()||busy||![1,2,4,5].includes(state.step))return;
+    if(pointer!==null||readonly()||busy||![1,2,4,5].includes(state.step))return;
     if(state.step===1&&state.coat>=3)return;
     if(state.step===5&&(!state.sealed||state.pushStage>=3))return;
     event.preventDefault();pointer=event.pointerId;previousPoint=null;measureCanvas();canvas.setPointerCapture(pointer);const p=point(event);surfaceLight.active=true;surfaceLight.x=p.x;surfaceLight.y=p.y;applyPoint(p,null);
@@ -1005,10 +1019,13 @@
     surfaceLight.x = p.x;
     surfaceLight.y = p.y;
     if (pointer === null) { scheduleDraw(); return; }
-    event.preventDefault();applyPoint(p,previousPoint);
+    event.preventDefault();pendingPoint=p;
+    if(!inputFrame)inputFrame=requestAnimationFrame(flushInput);
   });
-  function stopPointer(){pointer=null;previousPoint=null;surfaceLight.active=false;if(progressFrame){cancelAnimationFrame(progressFrame);progressFrame=0;}updateProgress();scheduleDraw();}
+  function stopPointer(event){if(pointer===null||event&&event.pointerId!==undefined&&event.pointerId!==pointer)return;flushInput();endStroke();if(progressFrame){cancelAnimationFrame(progressFrame);progressFrame=0;}updateProgress();scheduleDraw();save();}
   canvas.addEventListener('pointerup',stopPointer);canvas.addEventListener('pointercancel',stopPointer);canvas.addEventListener('lostpointercapture',stopPointer);
+  addEventListener('blur',()=>stopPointer());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPointer();});
   canvas.addEventListener('pointerleave',()=>{if(pointer===null){surfaceLight.active=false;scheduleDraw();}});
   function runTimer(type,duration){
     busy=true;renderNav();$$('button,input',$('#step-controls')).forEach(el=>el.disabled=true);updateProgress();
